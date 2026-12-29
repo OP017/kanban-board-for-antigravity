@@ -1,0 +1,12 @@
+{
+  "name": "kanban-board",
+  "displayName": "Kanban Board",
+  "version": "0.1.0",
+  "description": "Local-only Gruvbox Calm Kanban board for Antigravity to track backlog, active agent tasks, user approvals, and completed work.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Open the Kanban board",
+    "Show active tasks and pending approvals on the board",
+    "Add a new task to Backlog"
+  ]
+}

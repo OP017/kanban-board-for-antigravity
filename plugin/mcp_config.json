@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "kanban-board": {
+      "command": "bash",
+      "args": [
+        "${PLUGIN_ROOT}/bin/kanban-board-server",
+        "--data-dir=${PLUGIN_DATA}"
+      ]
+    }
+  }
+}

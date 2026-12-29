@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PLUGIN_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+SERVER_ENTRY="$PLUGIN_ROOT/dist/server/index.js"
+
+# GUI subprocesses on Linux/macOS may omit mise/nvm/fnm/volta/Homebrew shims from PATH.
+export PATH="$HOME/.local/share/mise/shims:$HOME/.volta/bin:$HOME/.asdf/shims:$HOME/.local/share/fnm/aliases/default/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+
+resolve_node() {
+  if command -v node >/dev/null 2>&1; then
+    command -v node
+    return 0
+  fi
+
+  local search_roots=(
+    "$HOME/.local/share/mise/installs/node"
+    "$HOME/.nvm/versions/node"
+    "$HOME/.local/share/fnm/node-versions"
+    "$HOME/Library/Application Support/fnm/node-versions"
+  )
+
+  local dir
+  for dir in "${search_roots[@]}"; do
+    if [[ -d "$dir" ]]; then
+      local latest
+      latest="$(find "$dir" -maxdepth 4 -path '*/bin/node' -type f -perm -u+x 2>/dev/null | sort -V | tail -n 1 || true)"
+      if [[ -n "$latest" && -x "$latest" ]]; then
+        echo "$latest"
+        return 0
+      fi
+    fi
+  done
+
+  return 1
+}
+
+NODE_BIN="$(resolve_node || true)"
+if [[ -z "$NODE_BIN" ]]; then
+  echo "[kanban-board-server] Error: Node.js binary not found in PATH or mise/nvm/fnm installs." >&2
+  exit 127
+fi
+
+if [[ ! -f "$SERVER_ENTRY" ]]; then
+  echo "[kanban-board-server] Error: Server bundle not found at $SERVER_ENTRY" >&2
+  exit 1
+fi
+
+exec "$NODE_BIN" "$SERVER_ENTRY" "$@"
